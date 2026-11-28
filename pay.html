@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Checkout · NexAuthenticator</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <nav><a class="brand" href="./"><img src="icon.svg" alt="" width="28" height="28" /> NexAuthenticator</a></nav>
+  <h1>NexAuthenticator Pro</h1>
+  <p id="status" class="lead">Opening secure checkout…</p>
+  <footer><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refund.html">Refunds</a></footer>
+</div>
+<script>
+  // Paddle "default payment link" page. Paddle.js opens the checkout for the ?_ptxn= transaction in the URL on its own.
+  const CLIENT_TOKEN = '[PADDLE CLIENT-SIDE TOKEN]'; // starts with test_ (sandbox) or live_
+  const status = document.getElementById('status');
+  if (!new URLSearchParams(location.search).has('_ptxn')) {
+    status.textContent = 'Open NexAuthenticator → Settings → Cloud sync → Subscribe to start checkout.';
+  }
+  if (CLIENT_TOKEN.startsWith('test_')) Paddle.Environment.set('sandbox');
+  Paddle.Initialize({
+    token: CLIENT_TOKEN,
+    eventCallback(e) {
+      if (e.name === 'checkout.completed') {
+        status.textContent = 'Payment complete. Go back to NexAuthenticator and click "I\'ve subscribed, check again".';
+      }
+    },
+  });
+</script>
+</body>
+</html>
